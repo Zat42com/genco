@@ -19,6 +19,7 @@
       --blue: #3e84da;
       --orange: #ff6b2b;
       --line: rgba(148, 197, 235, 0.16);
+      --brand-y: 30vh;
     }
 
     * {
@@ -46,27 +47,96 @@
       flex-direction: column;
       justify-content: flex-end;
       background:
-        radial-gradient(ellipse 60% 45% at 14% 34%, rgba(34, 211, 238, 0.14), transparent 62%),
-        radial-gradient(ellipse 60% 45% at 86% 34%, rgba(255, 107, 43, 0.14), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 14% 34%, rgba(34, 211, 238, 0.15), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 86% 34%, rgba(255, 107, 43, 0.15), transparent 62%),
         radial-gradient(ellipse 90% 55% at 50% 100%, rgba(14, 30, 52, 0.72), transparent 70%),
         var(--bg);
     }
 
-    /* Tam ekran atmosferik kapalı-yörünge portal tuvali */
+    /* KATMAN 0: ÇİFT ÖLÇEKLİ MİMARİ TEST ODASI IZGARASI (GPU statik, sıfır FPS yükü) */
+    .chamber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(186, 230, 253, 0.16) 1px, transparent 1.5px),
+        linear-gradient(to right, rgba(148, 197, 235, 0.095) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 197, 235, 0.095) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 197, 235, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 197, 235, 0.045) 1px, transparent 1px);
+      background-size: 128px 128px, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+      background-position: center top;
+      -webkit-mask-image: radial-gradient(ellipse 88% 70% at 50% 36%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.48) 56%, rgba(0, 0, 0, 0.05) 100%);
+      mask-image: radial-gradient(ellipse 88% 70% at 50% 36%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.48) 56%, rgba(0, 0, 0, 0.05) 100%);
+    }
+
+    @media (max-width: 639px) {
+      .chamber-grid {
+        background-size: 112px 112px, 112px 112px, 112px 112px, 28px 28px, 28px 28px;
+      }
+    }
+
+    /* KATMAN 1: PORTALLARIN ARASINDA ARKADA DURAN EDİTORYAL TİPOGRAFİ */
+    .backdrop-brand {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--brand-y, 30vh);
+      transform: translateY(-50%);
+      z-index: 1;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 0 16px;
+    }
+
+    .backdrop-brand h1 {
+      margin: 0;
+      font-size: clamp(50px, 15vw, 134px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: 0.06em;
+      padding-left: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, rgba(240, 249, 255, 0.36) 0%, rgba(186, 224, 248, 0.21) 58%, rgba(148, 197, 235, 0.08) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(186, 230, 253, 0.20);
+      filter: drop-shadow(0 12px 28px rgba(4, 9, 17, 0.68));
+    }
+
+    .backdrop-brand h1 span {
+      display: block;
+      margin-top: clamp(6px, 1.2vh, 14px);
+      font-size: clamp(11.5px, 3.1vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.78) 0%, rgba(226, 244, 255, 0.62) 50%, rgba(255, 107, 43, 0.78) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0;
+    }
+
+    /* KATMAN 2: ÖN PLAN PORTAL & 5 KARAKTER FİZİK TUVALİ (Tipografinin önünden uçar!) */
     #portal-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      z-index: 2;
       display: block;
       cursor: pointer;
     }
 
-    /* Merkez içerik: Parabolik küp kemerinin alt-merkez beşiğinde nefes alır */
+    /* KATMAN 3: ALT-MERKEZ DÖNÜŞÜM ALANI (Google Play CTA + Rozetler) */
     .stage-overlay {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       width: 100%;
       max-width: 560px;
       margin: 0 auto;
@@ -80,40 +150,17 @@
 
     .hero-block {
       width: 100%;
-      padding-bottom: clamp(14px, 3vh, 26px);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(32px, 8.6vw, 54px);
-      line-height: 1.02;
-      font-weight: 900;
-      letter-spacing: -0.025em;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 6px 28px rgba(4, 9, 17, 0.85);
-    }
-
-    h1 span {
-      display: block;
-      font-size: 0.44em;
-      letter-spacing: 0.24em;
-      margin-top: 6px;
-      font-weight: 800;
-      background: linear-gradient(90deg, var(--cyan) 0%, #e8f7ff 50%, var(--orange) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      padding-bottom: clamp(12px, 2.8vh, 24px);
     }
 
     .tagline {
-      margin: 12px auto 22px;
-      max-width: 380px;
-      font-size: clamp(14.5px, 3.8vw, 17px);
+      margin: 0 auto 20px;
+      max-width: 390px;
+      font-size: clamp(15px, 4vw, 18px);
       line-height: 1.45;
-      color: #bdd4e8;
-      font-weight: 500;
-      text-shadow: 0 2px 14px rgba(4, 9, 17, 0.9);
+      color: #cce0f2;
+      font-weight: 600;
+      text-shadow: 0 2px 16px rgba(4, 9, 17, 0.92);
     }
 
     /* MERKEZDE PARLAYAN GOOGLE PLAY BUTONU (GPU-composited opacity pulse) */
@@ -287,8 +334,7 @@
 
     @media (max-height: 620px) {
       .hero-block { padding-bottom: 6px; }
-      h1 { font-size: clamp(27px, 7.6vw, 44px); }
-      .tagline { margin: 8px auto 14px; font-size: 14px; }
+      .tagline { margin-bottom: 14px; font-size: 14px; }
       .meta-row { margin-top: 10px; }
       footer { margin-top: 6px; }
     }
@@ -305,11 +351,16 @@
   </style>
 </head>
 <body>
+  <div class="chamber-grid" aria-hidden="true"></div>
+
+  <header class="backdrop-brand">
+    <h1>GENCO <span>KERNEL PANIC</span></h1>
+  </header>
+
   <canvas id="portal-canvas" aria-hidden="true"></canvas>
 
   <main class="stage-overlay">
     <section class="hero-block">
-      <h1>GENCO <span>KERNEL PANIC</span></h1>
       <p class="tagline">Yukarı çıkmak için ne kadar aşağı düşmen gerekir?</p>
 
       <div class="cta-shell">
@@ -378,6 +429,7 @@
        * ======================================================================= */
       var canvas = document.getElementById("portal-canvas");
       var ctx = canvas.getContext("2d");
+      var heroBlockEl = document.querySelector(".hero-block");
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function drawRoundRect(x, y, w, h, r) {
@@ -400,14 +452,16 @@
       }
 
       /* =======================================================================
-       * 3. KAPALI YÖRÜNGE (Δh = 0) FİZİK MODELİ — KÜP & GENCO SIRALI GEÇİŞ
+       * 3. KAPALI YÖRÜNGE (Δh = 0) & 5 KARAKTERLİ SIRALI GEÇİŞ
        * ======================================================================= */
+      var ROSTER = ["cube", "genco", "droid_normal", "droid_sumo", "droid_titan"];
       var W = 0, H = 0, dpr = 1;
       var orbit = null;
       var gradCache = null;
 
       var actor = {
-        type: "cube", // "cube" <-> "genco" sırayla değişir
+        idx: 0,
+        type: ROSTER[0],
         t: 0,
         x: 0, y: 0, vx: 0, vy: 0,
         angle: 0,
@@ -415,10 +469,8 @@
         crossedEntry: false
       };
 
-      // Fraktal geometrik yankı izi
       var echoes = [];
       var echoAccum = 0;
-
       var sparks = [];
       var ripples = [];
       var portalPulseL = 0;
@@ -428,21 +480,20 @@
 
       function computeOrbit(width, height, heroTop) {
         var isMobile = width < 640;
-        var T = 1.9; // Hipnotik, sakin ve ritmik uçuş periyodu (saniye)
+        var T = 1.9;
         var marginRatio = isMobile ? 0.14 : 0.21;
         var D = Math.min(width * (1 - 2 * marginRatio), 780);
         var xL = (width - D) * 0.5;
         var xR = (width + D) * 0.5;
 
-        // Portallar üst-orta gökyüzünde; alttaki merkez başlık ve Google Play butonuyla sıfır çakışma
-        var defaultYP = (isMobile ? 0.39 : 0.45) * height;
-        var clearance = isMobile ? 44 : 56;
-        var yP = (heroTop && heroTop > 140)
-          ? Math.min(defaultYP, Math.max(125, heroTop - clearance))
+        var defaultYP = (isMobile ? 0.43 : 0.48) * height;
+        var clearance = isMobile ? 48 : 58;
+        var yP = (heroTop && heroTop > 160)
+          ? Math.min(defaultYP, Math.max(135, heroTop - clearance))
           : defaultYP;
         var maxArch = isMobile ? 0.62 * D : 0.44 * D;
         var yApex = Math.max(0.085 * height, yP - maxArch);
-        var h = Math.max(54, yP - yApex);
+        var h = Math.max(58, yP - yApex);
 
         var vx = D / T;
         var vy = (4 * h) / T;
@@ -452,11 +503,24 @@
         var c = Math.cos(alpha);
         var s = Math.sin(alpha);
 
-        var cubeSize = Math.round(Math.max(26, Math.min(40, D * 0.085)));
-        var gencoH = Math.round(cubeSize * 1.24);
+        var cs = Math.round(Math.max(26, Math.min(40, D * 0.084)));
+        var gencoH = Math.round(cs * 1.24);
         var gencoW = Math.round(gencoH * 0.56);
-        var portalRx = Math.round(cubeSize * 1.52);
+        var normW = Math.round(cs * 0.92);
+        var normH = Math.round(cs * 1.04);
+        var sumoW = Math.round(cs * 1.24);
+        var sumoH = Math.round(cs * 1.08);
+        var titanW = Math.round(cs * 1.02);
+        var titanH = Math.round(cs * 1.48);
+
+        var portalRx = Math.round(cs * 1.62);
         var portalRy = Math.round(portalRx * 0.23);
+
+        var rCube = cs * Math.SQRT1_2;
+        var rGenco = Math.hypot(gencoW * 0.5, gencoH * 0.5);
+        var rNorm = Math.hypot(normW * 0.5, normH * 0.5);
+        var rSumo = Math.hypot(sumoW * 0.5, sumoH * 0.5);
+        var rTitan = Math.hypot(titanW * 0.5, titanH * 0.5);
 
         return {
           T: T, D: D, h: h,
@@ -464,18 +528,23 @@
           vx: vx, vy: vy, g: g, v0: v0, alpha: alpha,
           nLx: c, nLy: -s, thetaL: -alpha,
           nRx: -c, nRy: -s, thetaR: alpha - Math.PI,
-          cubeSize: cubeSize,
-          gencoW: gencoW,
-          gencoH: gencoH,
-          rCube: cubeSize * Math.SQRT1_2,
-          rGenco: Math.hypot(gencoW * 0.5, gencoH * 0.5),
-          portalRx: portalRx,
-          portalRy: portalRy
+          cubeSize: cs,
+          gencoW: gencoW, gencoH: gencoH,
+          normW: normW, normH: normH,
+          sumoW: sumoW, sumoH: sumoH,
+          titanW: titanW, titanH: titanH,
+          rCube: rCube, rGenco: rGenco, rNorm: rNorm, rSumo: rSumo, rTitan: rTitan,
+          maxR: Math.max(rCube, rGenco, rNorm, rSumo, rTitan),
+          portalRx: portalRx, portalRy: portalRy
         };
       }
 
       function getActorRadius(type) {
-        return type === "genco" ? orbit.rGenco : orbit.rCube;
+        if (type === "genco") return orbit.rGenco;
+        if (type === "droid_normal") return orbit.rNorm;
+        if (type === "droid_sumo") return orbit.rSumo;
+        if (type === "droid_titan") return orbit.rTitan;
+        return orbit.rCube;
       }
 
       function rebuildGradients() {
@@ -512,18 +581,30 @@
         gencoStreak.addColorStop(0.5, "rgba(150, 228, 255, 0.9)");
         gencoStreak.addColorStop(1, "rgba(38, 194, 255, 0)");
 
+        var normBody = ctx.createLinearGradient(0, -orbit.normH * 0.26, 0, orbit.normH * 0.28);
+        normBody.addColorStop(0, "#e2e8f0");
+        normBody.addColorStop(0.6, "#cbd5e1");
+        normBody.addColorStop(1, "#94a3b8");
+
+        var sumoBody = ctx.createLinearGradient(0, -orbit.sumoH * 0.27, 0, orbit.sumoH * 0.29);
+        sumoBody.addColorStop(0, "#e2e8f0");
+        sumoBody.addColorStop(1, "#cbd5e1");
+
+        var titanBody = ctx.createLinearGradient(0, -orbit.titanH * 0.48, 0, orbit.titanH * 0.48);
+        titanBody.addColorStop(0, "#e4e4e7");
+        titanBody.addColorStop(0.6, "#d4d4d8");
+        titanBody.addColorStop(1, "#b8b8c0");
+
         var archGrad = ctx.createLinearGradient(orbit.xL, orbit.yP, orbit.xR, orbit.yP);
         archGrad.addColorStop(0, "rgba(40, 198, 255, 0.26)");
         archGrad.addColorStop(0.5, "rgba(220, 242, 255, 0.14)");
         archGrad.addColorStop(1, "rgba(255, 118, 42, 0.26)");
 
         gradCache = {
-          glowL: glowL,
-          glowR: glowR,
+          glowL: glowL, glowR: glowR,
           cubePeach: cubePeach,
-          gencoBody: gencoBody,
-          gencoHalo: gencoHalo,
-          gencoStreak: gencoStreak,
+          gencoBody: gencoBody, gencoHalo: gencoHalo, gencoStreak: gencoStreak,
+          normBody: normBody, sumoBody: sumoBody, titanBody: titanBody,
           archGrad: archGrad
         };
       }
@@ -537,9 +618,8 @@
         if (actor.type === "cube") {
           actor.angle = -(Math.PI * 2 / orbit.T) * t;
         } else {
-          // Genco uçuş parabolü boyunca doğal hafif eğim alır (tepede dik, inişte öne eğik)
-          var pitch = Math.atan2(actor.vy, orbit.vx) * 0.32;
-          actor.angle = Math.max(-0.36, Math.min(0.36, -pitch));
+          var pitch = Math.atan2(actor.vy, orbit.vx) * 0.28;
+          actor.angle = Math.max(-0.32, Math.min(0.32, -pitch));
         }
       }
 
@@ -551,8 +631,6 @@
         syncActorKinematics();
         echoes.length = 0;
       }
-
-      var heroBlockEl = document.querySelector(".hero-block");
 
       function handleResize() {
         var nextW = window.innerWidth;
@@ -569,9 +647,16 @@
           canvas.width = bufW;
           canvas.height = bufH;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
           var heroTop = heroBlockEl ? heroBlockEl.getBoundingClientRect().top : 0;
           orbit = computeOrbit(W, H, heroTop);
           rebuildGradients();
+
+          // Arka plan GENCO: KERNEL PANIC yazısını iki portalın kemer boşluğuna hizala
+          var brandY = Math.round(orbit.yApex + (orbit.yP - orbit.yApex) * 0.68);
+          if (heroTop > 160) brandY = Math.min(brandY, Math.round(heroTop - (W < 640 ? 58 : 88)));
+          document.documentElement.style.setProperty("--brand-y", brandY + "px");
+
           resetActorOnOrbit(prevPhase);
           if (reducedMotion) renderScene();
         }
@@ -615,7 +700,7 @@
       });
 
       /* =======================================================================
-       * 5. ANALİTİK FİZİK ADIMI (SIFIR KAYMA + KÜP <-> GENCO SIRALI GEÇİŞ)
+       * 5. ANALİTİK FİZİK ADIMI (SIFIR KAYMA + 5 KARAKTERLİ SIRALI GEÇİŞ)
        * ======================================================================= */
       function stepPhysics(dt) {
         clock += dt;
@@ -631,24 +716,22 @@
 
         actor.t += dtSim;
 
-        // Turuncu portaldan çıkış anı (t = 0)
         if (!actor.crossedExit && actor.t >= 0) {
           actor.crossedExit = true;
           portalPulseR = 1;
           spawnPortalSparks(orbit.xR, orbit.yP, orbit.nRx, orbit.nRy, "#ff7b33", 10);
         }
 
-        // Mavi portala giriş anı (t = T)
         if (!actor.crossedEntry && actor.t >= orbit.T) {
           actor.crossedEntry = true;
           portalPulseL = 1;
           spawnPortalSparks(orbit.xL, orbit.yP, orbit.nLx, orbit.nLy, "#38d4ff", 9);
         }
 
-        // Aktör mavi portalın içinde tamamen kaybolduğunda sırayı diğerine devret!
         if (actor.t >= orbit.T + tPad) {
           var overflow = actor.t - (orbit.T + tPad);
-          actor.type = actor.type === "cube" ? "genco" : "cube";
+          actor.idx = (actor.idx + 1) % ROSTER.length;
+          actor.type = ROSTER[actor.idx];
           var nextPad = getActorRadius(actor.type) / orbit.v0;
           actor.t = -nextPad + overflow;
           actor.crossedExit = false;
@@ -657,7 +740,6 @@
 
         syncActorKinematics();
 
-        // Fraktal geometrik yankı kaydı (yalnızca görünür uçuş aralığında)
         echoAccum += dtSim;
         if (echoAccum >= 0.048 && actor.t > 0.02 && actor.t < orbit.T - 0.02) {
           echoAccum = 0;
@@ -696,10 +778,9 @@
       }
 
       /* =======================================================================
-       * 6. RENDER MOTORU (2 KATMANLI PORTAL + ÇİFT-PORTAL KESME + FRAKTAL İZ)
+       * 6. RENDER MOTORU (ORİJİNAL PORTALLAR + 5 KARAKTER + FRAKTAL İZ)
        * ======================================================================= */
       function drawOrbitArcGuide() {
-        // İnce, zarif, kesikli parabolik yörünge izi (göze matematiksel ritmi hissettirir)
         ctx.save();
         ctx.strokeStyle = gradCache.archGrad;
         ctx.lineWidth = 1.5;
@@ -719,7 +800,6 @@
         ctx.restore();
       }
 
-      // ORİJİNAL OYUN PORTALLARI: Siyah boşluk YOK — canlı parlak dış hale + saf ışıldayan beyaz çekirdek!
       function drawPortalBack(px, py, normalAngle, outerHex, midHex, pulse) {
         var rx = orbit.portalRx * (1 + pulse * 0.09);
         var ry = orbit.portalRy * (1 + pulse * 0.14);
@@ -728,28 +808,24 @@
         ctx.translate(px, py);
         ctx.rotate(normalAngle + Math.PI * 0.5);
 
-        // 1. Geniş dış atmosferik hale
         ctx.globalAlpha = 0.28 + pulse * 0.16;
         ctx.fillStyle = outerHex;
         ctx.beginPath();
         ctx.ellipse(0, 0, rx * 1.38, ry * 2.35, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Canlı renkli dış portal gövdesi (orijinal oyundaki gibi dolgun)
         ctx.globalAlpha = 0.94;
         ctx.fillStyle = midHex;
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3. Parlak beyaz-renk geçişli iç halka
         ctx.globalAlpha = 0.95;
         ctx.fillStyle = "#eaf9ff";
         ctx.beginPath();
         ctx.ellipse(0, 0, rx * 0.80, ry * 0.72, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 4. Saf ışıldayan beyaz çekirdek (#ffffff)
         ctx.globalAlpha = 1;
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
@@ -767,7 +843,6 @@
         ctx.translate(px, py);
         ctx.rotate(normalAngle + Math.PI * 0.5);
 
-        // Ön parlak dudak yayı (aktör bu parlak yayın içinden süzülür)
         ctx.globalAlpha = 0.95;
         ctx.strokeStyle = outerHex;
         ctx.lineWidth = 3.2;
@@ -788,7 +863,6 @@
       function drawCubeAt(cx, cy, ang) {
         var s = orbit.cubeSize;
         var hs = s * 0.5;
-
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(ang);
@@ -811,7 +885,6 @@
         ctx.fillStyle = gradCache.cubePeach;
         drawRoundRect(-s4 * 0.5, -s4 * 0.5, s4, s4, s * 0.04);
         ctx.fill();
-
         ctx.restore();
       }
 
@@ -824,9 +897,8 @@
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(ang);
-        ctx.scale(-1, 1); // Sola doğru uçuş yönüne bakar
+        ctx.scale(-1, 1);
 
-        // Gövde koyu kapsül + gümüş-mavi kontur
         ctx.fillStyle = gradCache.gencoBody;
         ctx.strokeStyle = "#8aa0b8";
         ctx.lineWidth = 1.8;
@@ -834,7 +906,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Göğüs mavi çekirdek + yatay ışık çizgisi
         var coreY = hh * 0.24;
         ctx.fillStyle = gradCache.gencoHalo;
         ctx.beginPath();
@@ -853,7 +924,6 @@
         ctx.arc(0, coreY, w * 0.14, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ön yan mini portal fırlatıcı + kırmızı nokta
         ctx.fillStyle = "#1a2536";
         ctx.strokeStyle = "#748aa3";
         ctx.lineWidth = 1.1;
@@ -866,7 +936,6 @@
         ctx.arc(hw + 3, -2.5, 1.6, 0, Math.PI * 2);
         ctx.fill();
 
-        // Üst beyaz vizör + canlı mavi göz bebeği
         var visorW = w * 0.44;
         var visorH = h * 0.12;
         var visorX = hw * 0.06;
@@ -885,13 +954,197 @@
         ctx.restore();
       }
 
+      // NORMAL DROID (07 - B070 alt-sol çevik droid)
+      function drawNormalDroidAt(cx, cy, ang) {
+        var w = orbit.normW;
+        var h = orbit.normH;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+
+        // Üst sensör kubbesi
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        drawRoundRect(-w * 0.14, -h * 0.49, w * 0.28, h * 0.14, w * 0.08);
+        ctx.fill();
+        ctx.stroke();
+
+        // İkiz hover ayaklar
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 0.9;
+        drawRoundRect(-w * 0.295, h * 0.28, w * 0.23, h * 0.14, 2.5);
+        ctx.fill(); ctx.stroke();
+        drawRoundRect(w * 0.065, h * 0.28, w * 0.23, h * 0.14, 2.5);
+        ctx.fill(); ctx.stroke();
+
+        // Kompakt beyaz-gümüş gövde
+        ctx.fillStyle = gradCache.normBody;
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.5)";
+        ctx.lineWidth = 1.1;
+        drawRoundRect(-w * 0.31, -h * 0.26, w * 0.62, h * 0.54, w * 0.14);
+        ctx.fill();
+        ctx.stroke();
+
+        // İndigo çekirdek şeridi
+        ctx.fillStyle = "#313864";
+        drawRoundRect(-w * 0.23, h * 0.02, w * 0.46, h * 0.13, 2);
+        ctx.fill();
+
+        // Sola bakan blaster namlusu + kırmızı uç
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1;
+        drawRoundRect(-w * 0.48, -h * 0.11, w * 0.34, h * 0.17, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(239, 68, 68, 0.34)";
+        ctx.beginPath();
+        ctx.arc(-w * 0.48, -h * 0.025, w * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(-w * 0.48, -h * 0.025, w * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // SUMO DROID (07 - B070 alt-sağ geniş zırhlı ağır droid)
+      function drawSumoDroidAt(cx, cy, ang) {
+        var w = orbit.sumoW;
+        var h = orbit.sumoH;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+
+        // Üst sensör kubbesi
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        drawRoundRect(-w * 0.10, -h * 0.48, w * 0.20, h * 0.13, w * 0.06);
+        ctx.fill();
+        ctx.stroke();
+
+        // Geniş zırhlı ayaklar
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        drawRoundRect(-w * 0.34, h * 0.28, w * 0.24, h * 0.15, 3);
+        ctx.fill(); ctx.stroke();
+        drawRoundRect(w * 0.10, h * 0.28, w * 0.24, h * 0.15, 3);
+        ctx.fill(); ctx.stroke();
+
+        // Geniş ağır dış zırh gövdesi
+        ctx.fillStyle = gradCache.sumoBody;
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.52)";
+        ctx.lineWidth = 1.2;
+        drawRoundRect(-w * 0.40, -h * 0.27, w * 0.80, h * 0.56, w * 0.13);
+        ctx.fill();
+        ctx.stroke();
+
+        // İç gri göğüs plakası (imza çift ton)
+        ctx.fillStyle = "#94a3b8";
+        drawRoundRect(-w * 0.24, -h * 0.18, w * 0.48, h * 0.38, w * 0.07);
+        ctx.fill();
+
+        // İndigo bel kuşağı
+        ctx.fillStyle = "#363e68";
+        drawRoundRect(-w * 0.28, h * 0.07, w * 0.56, h * 0.14, 2);
+        ctx.fill();
+
+        // Ağır blaster namlusu (sola bakan) + kırmızı uç
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.1;
+        drawRoundRect(-w * 0.50, -h * 0.13, w * 0.30, h * 0.21, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(239, 68, 68, 0.36)";
+        ctx.beginPath();
+        ctx.arc(-w * 0.50, -h * 0.025, w * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(-w * 0.50, -h * 0.025, w * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // TITAN DROID (07 - B070 sağ-üst uzun zırhlı sarı vizörlü roket droidi)
+      function drawTitanDroidAt(cx, cy, ang) {
+        var w = orbit.titanW;
+        var h = orbit.titanH;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+
+        // Monolitik titanyum-çinko gövde
+        ctx.fillStyle = gradCache.titanBody;
+        ctx.strokeStyle = "rgba(250, 250, 250, 0.56)";
+        ctx.lineWidth = 1.3;
+        drawRoundRect(-w * 0.40, -h * 0.48, w * 0.80, h * 0.96, w * 0.26);
+        ctx.fill();
+        ctx.stroke();
+
+        // Üst yüz plakası
+        ctx.fillStyle = "#a1a1aa";
+        drawRoundRect(-w * 0.29, -h * 0.36, w * 0.58, h * 0.23, w * 0.10);
+        ctx.fill();
+
+        // Koyu yatay vizör yuvası
+        ctx.fillStyle = "#1e293b";
+        drawRoundRect(-w * 0.25, -h * 0.29, w * 0.48, h * 0.085, h * 0.04);
+        ctx.fill();
+
+        // İkonik parlayan sarı vizör çubuğu
+        ctx.fillStyle = "rgba(250, 204, 21, 0.32)";
+        drawRoundRect(-w * 0.25, -h * 0.295, w * 0.48, h * 0.095, h * 0.04);
+        ctx.fill();
+
+        ctx.fillStyle = "#facc15";
+        drawRoundRect(-w * 0.22, -h * 0.272, w * 0.42, h * 0.050, h * 0.025);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        drawRoundRect(-w * 0.205, -h * 0.265, w * 0.09, h * 0.036, h * 0.018);
+        ctx.fill();
+
+        // Alt göğüs zırh plakası
+        ctx.fillStyle = "#a1a1aa";
+        drawRoundRect(-w * 0.26, h * 0.08, w * 0.52, h * 0.24, w * 0.09);
+        ctx.fill();
+
+        // Ön roketatar namlusu (sola bakan) + kırmızı lazer diyotu
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        drawRoundRect(-w * 0.54, -h * 0.04, w * 0.32, h * 0.13, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(-w * 0.43, -h * 0.065, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
       function drawActiveActor(cx, cy, ang) {
         if (actor.type === "genco") drawGencoAt(cx, cy, ang);
+        else if (actor.type === "droid_normal") drawNormalDroidAt(cx, cy, ang);
+        else if (actor.type === "droid_sumo") drawSumoDroidAt(cx, cy, ang);
+        else if (actor.type === "droid_titan") drawTitanDroidAt(cx, cy, ang);
         else drawCubeAt(cx, cy, ang);
       }
 
       function drawClippedActor(cx, cy, ang, px, py, normalAngle) {
-        var extent = Math.max(orbit.rCube, orbit.rGenco) * 4.5;
+        var extent = orbit.maxR * 4.5;
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(normalAngle);
@@ -920,7 +1173,7 @@
 
           ctx.save();
           if (dL < rEc) {
-            var extL = orbit.rGenco * 4.5;
+            var extL = orbit.maxR * 4.5;
             ctx.translate(orbit.xL, orbit.yP);
             ctx.rotate(orbit.thetaL);
             ctx.beginPath();
@@ -929,7 +1182,7 @@
             ctx.rotate(-orbit.thetaL);
             ctx.translate(-orbit.xL, -orbit.yP);
           } else if (dR < rEc) {
-            var extR = orbit.rGenco * 4.5;
+            var extR = orbit.maxR * 4.5;
             ctx.translate(orbit.xR, orbit.yP);
             ctx.rotate(orbit.thetaR);
             ctx.beginPath();
@@ -943,10 +1196,23 @@
           ctx.globalAlpha = ec.life * 0.24;
           ctx.strokeStyle = "rgb(" + rCol + "," + gCol + "," + bCol + ")";
           ctx.lineWidth = 1.6;
+
           if (ec.type === "genco") {
             var gw = orbit.gencoW * scale;
             var gh = orbit.gencoH * scale;
             drawRoundRect(-gw * 0.5, -gh * 0.5, gw, gh, gw * 0.5);
+          } else if (ec.type === "droid_normal") {
+            var nw = orbit.normW * 0.66 * scale;
+            var nh = orbit.normH * 0.66 * scale;
+            drawRoundRect(-nw * 0.5, -nh * 0.5, nw, nh, nw * 0.2);
+          } else if (ec.type === "droid_sumo") {
+            var sw = orbit.sumoW * 0.80 * scale;
+            var sh = orbit.sumoH * 0.62 * scale;
+            drawRoundRect(-sw * 0.5, -sh * 0.5, sw, sh, sw * 0.16);
+          } else if (ec.type === "droid_titan") {
+            var tw = orbit.titanW * 0.80 * scale;
+            var th = orbit.titanH * 0.94 * scale;
+            drawRoundRect(-tw * 0.5, -th * 0.5, tw, th, tw * 0.26);
           } else {
             var s = orbit.cubeSize * scale;
             drawRoundRect(-s * 0.5, -s * 0.5, s, s, s * 0.22);
@@ -960,24 +1226,19 @@
       function renderScene() {
         ctx.clearRect(0, 0, W, H);
 
-        // 1. Portal ortam parıltıları
         ctx.fillStyle = gradCache.glowL;
         ctx.fillRect(orbit.xL - orbit.portalRx * 3.2, orbit.yP - orbit.portalRx * 3.2, orbit.portalRx * 6.4, orbit.portalRx * 6.4);
 
         ctx.fillStyle = gradCache.glowR;
         ctx.fillRect(orbit.xR - orbit.portalRx * 3.2, orbit.yP - orbit.portalRx * 3.2, orbit.portalRx * 6.4, orbit.portalRx * 6.4);
 
-        // 2. İnce parabolik yörünge izi
         drawOrbitArcGuide();
 
-        // 3. Orijinal ışıldayan beyaz çekirdekli portallar (arka katman)
         drawPortalBack(orbit.xL, orbit.yP, orbit.thetaL, "#28b8ff", "#38d4ff", portalPulseL);
         drawPortalBack(orbit.xR, orbit.yP, orbit.thetaR, "#ff6a24", "#ff8438", portalPulseR);
 
-        // 4. Fraktal yankılar (Küp veya Genco)
         drawFractalEchoes();
 
-        // 5. Portal düzlemi kesmeli aktif aktör (Küp -> Genco -> Küp)
         var rAct = getActorRadius(actor.type);
         var dL = (actor.x - orbit.xL) * orbit.nLx + (actor.y - orbit.yP) * orbit.nLy;
         var dR = (actor.x - orbit.xR) * orbit.nRx + (actor.y - orbit.yP) * orbit.nRy;
@@ -990,11 +1251,9 @@
           drawActiveActor(actor.x, actor.y, actor.angle);
         }
 
-        // 6. Portalların ön parlak dudağı
         drawPortalFront(orbit.xL, orbit.yP, orbit.thetaL, "#38d4ff", portalPulseL);
         drawPortalFront(orbit.xR, orbit.yP, orbit.thetaR, "#ff8438", portalPulseR);
 
-        // 7. Kıvılcımlar ve dokunuş halkaları
         if (sparks.length > 0) {
           ctx.save();
           for (var i = 0; i < sparks.length; i++) {
@@ -1013,7 +1272,7 @@
           for (var r = 0; r < ripples.length; r++) {
             var rp = ripples[r];
             ctx.globalAlpha = Math.max(0, rp.life * 0.45);
-            ctx.strokeStyle = "#22d3ee";
+            ctx.strokeStyle = "#38d4ff";
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
