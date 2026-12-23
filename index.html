@@ -400,18 +400,22 @@
       }
 
       /* =======================================================================
-       * 3. KAPALI YÖRÜNGE (Δh = 0) FİZİK MODELİ
+       * 3. KAPALI YÖRÜNGE (Δh = 0) FİZİK MODELİ — KÜP & GENCO SIRALI GEÇİŞ
        * ======================================================================= */
       var W = 0, H = 0, dpr = 1;
       var orbit = null;
       var gradCache = null;
 
-      var cube = {
+      var actor = {
+        type: "cube", // "cube" <-> "genco" sırayla değişir
+        t: 0,
         x: 0, y: 0, vx: 0, vy: 0,
-        angle: 0, omega: 0
+        angle: 0,
+        crossedExit: false,
+        crossedEntry: false
       };
 
-      // Fraktal geometrik küp yankısı (ring buffer)
+      // Fraktal geometrik yankı izi
       var echoes = [];
       var echoAccum = 0;
 
@@ -443,39 +447,47 @@
         var vx = D / T;
         var vy = (4 * h) / T;
         var g = (8 * h) / (T * T);
+        var v0 = Math.hypot(vx, vy);
         var alpha = Math.atan2(vy, vx);
         var c = Math.cos(alpha);
         var s = Math.sin(alpha);
 
         var cubeSize = Math.round(Math.max(26, Math.min(40, D * 0.085)));
-        var portalRx = Math.round(cubeSize * 1.48);
-        var portalRy = Math.round(portalRx * 0.24);
+        var gencoH = Math.round(cubeSize * 1.24);
+        var gencoW = Math.round(gencoH * 0.56);
+        var portalRx = Math.round(cubeSize * 1.52);
+        var portalRy = Math.round(portalRx * 0.23);
 
         return {
           T: T, D: D, h: h,
           xL: xL, xR: xR, yP: yP, yApex: yApex,
-          vx: vx, vy: vy, g: g, alpha: alpha,
+          vx: vx, vy: vy, g: g, v0: v0, alpha: alpha,
           nLx: c, nLy: -s, thetaL: -alpha,
           nRx: -c, nRy: -s, thetaR: alpha - Math.PI,
-          sLx: -s, sLy: -c,
-          sRx: s, sRy: -c,
           cubeSize: cubeSize,
+          gencoW: gencoW,
+          gencoH: gencoH,
           rCube: cubeSize * Math.SQRT1_2,
+          rGenco: Math.hypot(gencoW * 0.5, gencoH * 0.5),
           portalRx: portalRx,
           portalRy: portalRy
         };
       }
 
+      function getActorRadius(type) {
+        return type === "genco" ? orbit.rGenco : orbit.rCube;
+      }
+
       function rebuildGradients() {
         var r = orbit.portalRx;
         var glowL = ctx.createRadialGradient(orbit.xL, orbit.yP, 4, orbit.xL, orbit.yP, r * 3.1);
-        glowL.addColorStop(0, "rgba(34, 211, 238, 0.34)");
-        glowL.addColorStop(0.45, "rgba(62, 132, 218, 0.12)");
+        glowL.addColorStop(0, "rgba(40, 198, 255, 0.42)");
+        glowL.addColorStop(0.45, "rgba(34, 156, 245, 0.14)");
         glowL.addColorStop(1, "rgba(34, 211, 238, 0)");
 
         var glowR = ctx.createRadialGradient(orbit.xR, orbit.yP, 4, orbit.xR, orbit.yP, r * 3.1);
-        glowR.addColorStop(0, "rgba(255, 107, 43, 0.34)");
-        glowR.addColorStop(0.45, "rgba(251, 146, 60, 0.12)");
+        glowR.addColorStop(0, "rgba(255, 118, 42, 0.42)");
+        glowR.addColorStop(0.45, "rgba(255, 107, 43, 0.14)");
         glowR.addColorStop(1, "rgba(255, 107, 43, 0)");
 
         var s4 = orbit.cubeSize * 0.51;
@@ -483,27 +495,60 @@
         cubePeach.addColorStop(0, "#f5dec9");
         cubePeach.addColorStop(1, "#dfb899");
 
+        var hw = orbit.gencoW * 0.5;
+        var hh = orbit.gencoH * 0.5;
+        var gencoBody = ctx.createLinearGradient(0, -hh, 0, hh);
+        gencoBody.addColorStop(0.0, "#1f2e44");
+        gencoBody.addColorStop(0.55, "#111a28");
+        gencoBody.addColorStop(1.0, "#0a101a");
+
+        var coreY = hh * 0.24;
+        var gencoHalo = ctx.createRadialGradient(0, coreY, 0.5, 0, coreY, orbit.gencoW * 0.46);
+        gencoHalo.addColorStop(0, "rgba(38, 194, 255, 0.55)");
+        gencoHalo.addColorStop(1, "rgba(38, 194, 255, 0)");
+
+        var gencoStreak = ctx.createLinearGradient(-hw * 0.82, coreY, hw * 0.82, coreY);
+        gencoStreak.addColorStop(0, "rgba(38, 194, 255, 0)");
+        gencoStreak.addColorStop(0.5, "rgba(150, 228, 255, 0.9)");
+        gencoStreak.addColorStop(1, "rgba(38, 194, 255, 0)");
+
         var archGrad = ctx.createLinearGradient(orbit.xL, orbit.yP, orbit.xR, orbit.yP);
-        archGrad.addColorStop(0, "rgba(34, 211, 238, 0.24)");
+        archGrad.addColorStop(0, "rgba(40, 198, 255, 0.26)");
         archGrad.addColorStop(0.5, "rgba(220, 242, 255, 0.14)");
-        archGrad.addColorStop(1, "rgba(255, 107, 43, 0.24)");
+        archGrad.addColorStop(1, "rgba(255, 118, 42, 0.26)");
 
         gradCache = {
           glowL: glowL,
           glowR: glowR,
           cubePeach: cubePeach,
+          gencoBody: gencoBody,
+          gencoHalo: gencoHalo,
+          gencoStreak: gencoStreak,
           archGrad: archGrad
         };
       }
 
-      function resetCubeOnOrbit(phaseFraction) {
-        var t0 = orbit.T * (phaseFraction || 0.32);
-        cube.x = orbit.xR - orbit.vx * t0;
-        cube.y = orbit.yP - orbit.vy * t0 + 0.5 * orbit.g * t0 * t0;
-        cube.vx = -orbit.vx;
-        cube.vy = -orbit.vy + orbit.g * t0;
-        cube.omega = -(Math.PI * 2) / orbit.T;
-        cube.angle = cube.omega * t0;
+      function syncActorKinematics() {
+        var t = actor.t;
+        actor.x = orbit.xR - orbit.vx * t;
+        actor.y = orbit.yP - orbit.vy * t + 0.5 * orbit.g * t * t;
+        actor.vx = -orbit.vx;
+        actor.vy = -orbit.vy + orbit.g * t;
+        if (actor.type === "cube") {
+          actor.angle = -(Math.PI * 2 / orbit.T) * t;
+        } else {
+          // Genco uçuş parabolü boyunca doğal hafif eğim alır (tepede dik, inişte öne eğik)
+          var pitch = Math.atan2(actor.vy, orbit.vx) * 0.32;
+          actor.angle = Math.max(-0.36, Math.min(0.36, -pitch));
+        }
+      }
+
+      function resetActorOnOrbit(phaseFraction) {
+        var f = (typeof phaseFraction === "number") ? phaseFraction : 0.32;
+        actor.t = orbit.T * f;
+        actor.crossedExit = actor.t >= 0;
+        actor.crossedEntry = actor.t >= orbit.T;
+        syncActorKinematics();
         echoes.length = 0;
       }
 
@@ -518,7 +563,7 @@
         var bufW = Math.round(nextW * dpr);
         var bufH = Math.round(nextH * dpr);
         if (W !== nextW || H !== nextH || canvas.width !== bufW || canvas.height !== bufH) {
-          var prevPhase = orbit ? Math.max(0, Math.min(0.99, (orbit.xR - cube.x) / orbit.D)) : 0.32;
+          var prevPhase = orbit ? Math.max(0, Math.min(0.99, actor.t / orbit.T)) : 0.32;
           W = nextW;
           H = nextH;
           canvas.width = bufW;
@@ -527,7 +572,7 @@
           var heroTop = heroBlockEl ? heroBlockEl.getBoundingClientRect().top : 0;
           orbit = computeOrbit(W, H, heroTop);
           rebuildGradients();
-          resetCubeOnOrbit(prevPhase);
+          resetActorOnOrbit(prevPhase);
           if (reducedMotion) renderScene();
         }
       }
@@ -565,12 +610,12 @@
           maxR: 92,
           life: 1
         });
-        spawnPortalSparks(cube.x, cube.y, 0, -1, "#22d3ee", 6);
-        spawnPortalSparks(cube.x, cube.y, 0, -1, "#ff6b2b", 6);
+        spawnPortalSparks(actor.x, actor.y, 0, -1, "#38d4ff", 6);
+        spawnPortalSparks(actor.x, actor.y, 0, -1, "#ff7b33", 6);
       });
 
       /* =======================================================================
-       * 5. ANALİTİK FİZİK ADIMI (SIFIR KAYMA)
+       * 5. ANALİTİK FİZİK ADIMI (SIFIR KAYMA + KÜP <-> GENCO SIRALI GEÇİŞ)
        * ======================================================================= */
       function stepPhysics(dt) {
         clock += dt;
@@ -581,41 +626,47 @@
         portalPulseL = Math.max(0, portalPulseL - dt * 2.6);
         portalPulseR = Math.max(0, portalPulseR - dt * 2.6);
 
-        var dPrev = (cube.x - orbit.xL) * orbit.nLx + (cube.y - orbit.yP) * orbit.nLy;
+        var rNow = getActorRadius(actor.type);
+        var tPad = rNow / orbit.v0;
 
-        cube.x += cube.vx * dtSim;
-        cube.y += cube.vy * dtSim + 0.5 * orbit.g * dtSim * dtSim;
-        cube.vy += orbit.g * dtSim;
-        cube.angle += cube.omega * dtSim;
+        actor.t += dtSim;
 
-        var dCurr = (cube.x - orbit.xL) * orbit.nLx + (cube.y - orbit.yP) * orbit.nLy;
-
-        // Sürekli çarpışma & alt-kare enterpolasyonlu sıfır-kayma ışınlanma
-        if (dPrev > 0 && dCurr <= 0) {
-          var s = dPrev / (dPrev - dCurr);
-          var tauRem = (1 - s) * dtSim;
-
-          cube.x = orbit.xR + (-orbit.vx) * tauRem;
-          cube.y = orbit.yP + (-orbit.vy) * tauRem + 0.5 * orbit.g * tauRem * tauRem;
-          cube.vx = -orbit.vx;
-          cube.vy = -orbit.vy + orbit.g * tauRem;
-          cube.angle += 2 * orbit.alpha;
-
-          portalPulseL = 1;
+        // Turuncu portaldan çıkış anı (t = 0)
+        if (!actor.crossedExit && actor.t >= 0) {
+          actor.crossedExit = true;
           portalPulseR = 1;
-          spawnPortalSparks(orbit.xL, orbit.yP, orbit.nLx, orbit.nLy, "#22d3ee", 9);
-          spawnPortalSparks(orbit.xR, orbit.yP, orbit.nRx, orbit.nRy, "#ff6b2b", 10);
+          spawnPortalSparks(orbit.xR, orbit.yP, orbit.nRx, orbit.nRy, "#ff7b33", 10);
         }
 
-        // Fraktal geometrik yankı kaydı
+        // Mavi portala giriş anı (t = T)
+        if (!actor.crossedEntry && actor.t >= orbit.T) {
+          actor.crossedEntry = true;
+          portalPulseL = 1;
+          spawnPortalSparks(orbit.xL, orbit.yP, orbit.nLx, orbit.nLy, "#38d4ff", 9);
+        }
+
+        // Aktör mavi portalın içinde tamamen kaybolduğunda sırayı diğerine devret!
+        if (actor.t >= orbit.T + tPad) {
+          var overflow = actor.t - (orbit.T + tPad);
+          actor.type = actor.type === "cube" ? "genco" : "cube";
+          var nextPad = getActorRadius(actor.type) / orbit.v0;
+          actor.t = -nextPad + overflow;
+          actor.crossedExit = false;
+          actor.crossedEntry = false;
+        }
+
+        syncActorKinematics();
+
+        // Fraktal geometrik yankı kaydı (yalnızca görünür uçuş aralığında)
         echoAccum += dtSim;
-        if (echoAccum >= 0.048) {
+        if (echoAccum >= 0.048 && actor.t > 0.02 && actor.t < orbit.T - 0.02) {
           echoAccum = 0;
-          var progress = (orbit.xR - cube.x) / orbit.D; // 0 (Turuncu) -> 1 (Mavi)
+          var progress = actor.t / orbit.T;
           echoes.push({
-            x: cube.x,
-            y: cube.y,
-            angle: cube.angle,
+            type: actor.type,
+            x: actor.x,
+            y: actor.y,
+            angle: actor.angle,
             life: 1,
             t: Math.max(0, Math.min(1, progress))
           });
@@ -668,7 +719,8 @@
         ctx.restore();
       }
 
-      function drawPortalBack(px, py, normalAngle, hex, pulse) {
+      // ORİJİNAL OYUN PORTALLARI: Siyah boşluk YOK — canlı parlak dış hale + saf ışıldayan beyaz çekirdek!
+      function drawPortalBack(px, py, normalAngle, outerHex, midHex, pulse) {
         var rx = orbit.portalRx * (1 + pulse * 0.09);
         var ry = orbit.portalRy * (1 + pulse * 0.14);
 
@@ -676,32 +728,38 @@
         ctx.translate(px, py);
         ctx.rotate(normalAngle + Math.PI * 0.5);
 
-        // Dış yumuşak hale
-        ctx.globalAlpha = 0.24 + pulse * 0.16;
-        ctx.fillStyle = hex;
+        // 1. Geniş dış atmosferik hale
+        ctx.globalAlpha = 0.28 + pulse * 0.16;
+        ctx.fillStyle = outerHex;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 1.32, ry * 2.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, rx * 1.38, ry * 2.35, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Koyu portal boşluğu (derinlik)
-        ctx.globalAlpha = 0.92;
-        ctx.fillStyle = "#03070e";
+        // 2. Canlı renkli dış portal gövdesi (orijinal oyundaki gibi dolgun)
+        ctx.globalAlpha = 0.94;
+        ctx.fillStyle = midHex;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.88, ry * 0.82, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Arka yay (üst yarım)
+        // 3. Parlak beyaz-renk geçişli iç halka
         ctx.globalAlpha = 0.95;
-        ctx.strokeStyle = hex;
-        ctx.lineWidth = 3.4;
+        ctx.fillStyle = "#eaf9ff";
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2);
-        ctx.stroke();
+        ctx.ellipse(0, 0, rx * 0.80, ry * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. Saf ışıldayan beyaz çekirdek (#ffffff)
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.66, ry * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.restore();
       }
 
-      function drawPortalFront(px, py, normalAngle, hex, pulse) {
+      function drawPortalFront(px, py, normalAngle, outerHex, pulse) {
         var rx = orbit.portalRx * (1 + pulse * 0.09);
         var ry = orbit.portalRy * (1 + pulse * 0.14);
 
@@ -709,20 +767,19 @@
         ctx.translate(px, py);
         ctx.rotate(normalAngle + Math.PI * 0.5);
 
-        // Ön parlayan dudak (alt yarım) — küp bu dudağın içinden geçer
-        ctx.globalAlpha = 0.98;
-        ctx.strokeStyle = hex;
-        ctx.lineWidth = 4;
+        // Ön parlak dudak yayı (aktör bu parlak yayın içinden süzülür)
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = outerHex;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
         ctx.stroke();
 
-        // Saf beyaz iç çekirdek parıltısı
         ctx.globalAlpha = 0.92;
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.88, ry * 0.72, 0, 0, Math.PI);
+        ctx.ellipse(0, 0, rx * 0.82, ry * 0.68, 0, 0, Math.PI);
         ctx.stroke();
 
         ctx.restore();
@@ -736,24 +793,20 @@
         ctx.translate(cx, cy);
         ctx.rotate(ang);
 
-        // 1. Dış kırık beyaz kabuk
         ctx.fillStyle = "#efeae2";
         drawRoundRect(-hs, -hs, s, s, s * 0.22);
         ctx.fill();
 
-        // 2. Canlı turuncu halka
         var s2 = s * 0.85;
         ctx.fillStyle = "#ff6b2b";
         drawRoundRect(-s2 * 0.5, -s2 * 0.5, s2, s2, s * 0.16);
         ctx.fill();
 
-        // 3. İç krem çerçeve
         var s3 = s * 0.67;
         ctx.fillStyle = "#ede2d6";
         drawRoundRect(-s3 * 0.5, -s3 * 0.5, s3, s3, s * 0.085);
         ctx.fill();
 
-        // 4. Merkez sıcak şeftali kare
         var s4 = s * 0.51;
         ctx.fillStyle = gradCache.cubePeach;
         drawRoundRect(-s4 * 0.5, -s4 * 0.5, s4, s4, s * 0.04);
@@ -762,17 +815,92 @@
         ctx.restore();
       }
 
-      function drawClippedCube(cx, cy, ang, px, py, normalAngle) {
-        var extent = orbit.rCube * 4.5;
+      function drawGencoAt(cx, cy, ang) {
+        var w = orbit.gencoW;
+        var h = orbit.gencoH;
+        var hw = w * 0.5;
+        var hh = h * 0.5;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.scale(-1, 1); // Sola doğru uçuş yönüne bakar
+
+        // Gövde koyu kapsül + gümüş-mavi kontur
+        ctx.fillStyle = gradCache.gencoBody;
+        ctx.strokeStyle = "#8aa0b8";
+        ctx.lineWidth = 1.8;
+        drawRoundRect(-hw, -hh, w, h, hw);
+        ctx.fill();
+        ctx.stroke();
+
+        // Göğüs mavi çekirdek + yatay ışık çizgisi
+        var coreY = hh * 0.24;
+        ctx.fillStyle = gradCache.gencoHalo;
+        ctx.beginPath();
+        ctx.arc(0, coreY, w * 0.46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = gradCache.gencoStreak;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.82, coreY);
+        ctx.lineTo(hw * 0.82, coreY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#26c2ff";
+        ctx.beginPath();
+        ctx.arc(0, coreY, w * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ön yan mini portal fırlatıcı + kırmızı nokta
+        ctx.fillStyle = "#1a2536";
+        ctx.strokeStyle = "#748aa3";
+        ctx.lineWidth = 1.1;
+        drawRoundRect(hw - 2, -5, 7, 5, 1.8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(hw + 3, -2.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Üst beyaz vizör + canlı mavi göz bebeği
+        var visorW = w * 0.44;
+        var visorH = h * 0.12;
+        var visorX = hw * 0.06;
+        var visorY = -hh * 0.52 - visorH * 0.5;
+
+        ctx.fillStyle = "#f8fafc";
+        drawRoundRect(visorX, visorY, visorW, visorH, visorH * 0.5);
+        ctx.fill();
+
+        var pW = visorW * 0.46;
+        var pH = visorH * 0.64;
+        ctx.fillStyle = "#26c2ff";
+        drawRoundRect(visorX + (visorW - pW) * 0.62, visorY + (visorH - pH) * 0.5, pW, pH, pH * 0.5);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawActiveActor(cx, cy, ang) {
+        if (actor.type === "genco") drawGencoAt(cx, cy, ang);
+        else drawCubeAt(cx, cy, ang);
+      }
+
+      function drawClippedActor(cx, cy, ang, px, py, normalAngle) {
+        var extent = Math.max(orbit.rCube, orbit.rGenco) * 4.5;
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(normalAngle);
         ctx.beginPath();
-        ctx.rect(0, -extent, extent, extent * 2); // x' >= 0 (görünür oda tarafı)
+        ctx.rect(0, -extent, extent, extent * 2);
         ctx.clip();
         ctx.rotate(-normalAngle);
         ctx.translate(-px, -py);
-        drawCubeAt(cx, cy, ang);
+        drawActiveActor(cx, cy, ang);
         ctx.restore();
       }
 
@@ -781,20 +909,18 @@
         ctx.save();
         for (var i = 0; i < echoes.length; i++) {
           var ec = echoes[i];
-          var scale = 0.66 + ec.life * 0.30;
-          var s = orbit.cubeSize * scale;
-          var hs = s * 0.5;
-          var rEc = s * Math.SQRT1_2;
-          var rCol = Math.round(255 * (1 - ec.t) + 34 * ec.t);
-          var gCol = Math.round(107 * (1 - ec.t) + 211 * ec.t);
-          var bCol = Math.round(43 * (1 - ec.t) + 238 * ec.t);
+          var scale = 0.68 + ec.life * 0.28;
+          var rCol = Math.round(255 * (1 - ec.t) + 40 * ec.t);
+          var gCol = Math.round(118 * (1 - ec.t) + 198 * ec.t);
+          var bCol = Math.round(42 * (1 - ec.t) + 255 * ec.t);
+          var rEc = getActorRadius(ec.type) * scale;
 
           var dL = (ec.x - orbit.xL) * orbit.nLx + (ec.y - orbit.yP) * orbit.nLy;
           var dR = (ec.x - orbit.xR) * orbit.nRx + (ec.y - orbit.yP) * orbit.nRy;
 
           ctx.save();
           if (dL < rEc) {
-            var extL = orbit.rCube * 4.5;
+            var extL = orbit.rGenco * 4.5;
             ctx.translate(orbit.xL, orbit.yP);
             ctx.rotate(orbit.thetaL);
             ctx.beginPath();
@@ -803,7 +929,7 @@
             ctx.rotate(-orbit.thetaL);
             ctx.translate(-orbit.xL, -orbit.yP);
           } else if (dR < rEc) {
-            var extR = orbit.rCube * 4.5;
+            var extR = orbit.rGenco * 4.5;
             ctx.translate(orbit.xR, orbit.yP);
             ctx.rotate(orbit.thetaR);
             ctx.beginPath();
@@ -817,7 +943,14 @@
           ctx.globalAlpha = ec.life * 0.24;
           ctx.strokeStyle = "rgb(" + rCol + "," + gCol + "," + bCol + ")";
           ctx.lineWidth = 1.6;
-          drawRoundRect(-hs, -hs, s, s, s * 0.22);
+          if (ec.type === "genco") {
+            var gw = orbit.gencoW * scale;
+            var gh = orbit.gencoH * scale;
+            drawRoundRect(-gw * 0.5, -gh * 0.5, gw, gh, gw * 0.5);
+          } else {
+            var s = orbit.cubeSize * scale;
+            drawRoundRect(-s * 0.5, -s * 0.5, s, s, s * 0.22);
+          }
           ctx.stroke();
           ctx.restore();
         }
@@ -837,36 +970,29 @@
         // 2. İnce parabolik yörünge izi
         drawOrbitArcGuide();
 
-        // 3. Portalların arka katmanı
-        drawPortalBack(orbit.xL, orbit.yP, orbit.thetaL, "#22d3ee", portalPulseL);
-        drawPortalBack(orbit.xR, orbit.yP, orbit.thetaR, "#ff6b2b", portalPulseR);
+        // 3. Orijinal ışıldayan beyaz çekirdekli portallar (arka katman)
+        drawPortalBack(orbit.xL, orbit.yP, orbit.thetaL, "#28b8ff", "#38d4ff", portalPulseL);
+        drawPortalBack(orbit.xR, orbit.yP, orbit.thetaR, "#ff6a24", "#ff8438", portalPulseR);
 
-        // 4. Fraktal küp yankıları
+        // 4. Fraktal yankılar (Küp veya Genco)
         drawFractalEchoes();
 
-        // 5. Eşzamanlı çift-portal kesmeli küp çizimi
-        var dL = (cube.x - orbit.xL) * orbit.nLx + (cube.y - orbit.yP) * orbit.nLy;
-        var dR = (cube.x - orbit.xR) * orbit.nRx + (cube.y - orbit.yP) * orbit.nRy;
+        // 5. Portal düzlemi kesmeli aktif aktör (Küp -> Genco -> Küp)
+        var rAct = getActorRadius(actor.type);
+        var dL = (actor.x - orbit.xL) * orbit.nLx + (actor.y - orbit.yP) * orbit.nLy;
+        var dR = (actor.x - orbit.xR) * orbit.nRx + (actor.y - orbit.yP) * orbit.nRy;
 
-        if (dL >= 0 && dL < orbit.rCube) {
-          drawClippedCube(cube.x, cube.y, cube.angle, orbit.xL, orbit.yP, orbit.thetaL);
-          var wL = (cube.x - orbit.xL) * orbit.sLx + (cube.y - orbit.yP) * orbit.sLy;
-          var gxR = orbit.xR - dL * orbit.nRx + wL * orbit.sRx;
-          var gyR = orbit.yP - dL * orbit.nRy + wL * orbit.sRy;
-          drawClippedCube(gxR, gyR, cube.angle + 2 * orbit.alpha, orbit.xR, orbit.yP, orbit.thetaR);
-        } else if (dR >= 0 && dR < orbit.rCube) {
-          drawClippedCube(cube.x, cube.y, cube.angle, orbit.xR, orbit.yP, orbit.thetaR);
-          var wR = (cube.x - orbit.xR) * orbit.sRx + (cube.y - orbit.yP) * orbit.sRy;
-          var gxL = orbit.xL - dR * orbit.nLx + wR * orbit.sLx;
-          var gyL = orbit.yP - dR * orbit.nLy + wR * orbit.sLy;
-          drawClippedCube(gxL, gyL, cube.angle - 2 * orbit.alpha, orbit.xL, orbit.yP, orbit.thetaL);
+        if (dL < rAct) {
+          drawClippedActor(actor.x, actor.y, actor.angle, orbit.xL, orbit.yP, orbit.thetaL);
+        } else if (dR < rAct) {
+          drawClippedActor(actor.x, actor.y, actor.angle, orbit.xR, orbit.yP, orbit.thetaR);
         } else {
-          drawCubeAt(cube.x, cube.y, cube.angle);
+          drawActiveActor(actor.x, actor.y, actor.angle);
         }
 
-        // 6. Portalların ön parlayan dudağı (küp halkanın içinden geçer)
-        drawPortalFront(orbit.xL, orbit.yP, orbit.thetaL, "#22d3ee", portalPulseL);
-        drawPortalFront(orbit.xR, orbit.yP, orbit.thetaR, "#ff6b2b", portalPulseR);
+        // 6. Portalların ön parlak dudağı
+        drawPortalFront(orbit.xL, orbit.yP, orbit.thetaL, "#38d4ff", portalPulseL);
+        drawPortalFront(orbit.xR, orbit.yP, orbit.thetaR, "#ff8438", portalPulseR);
 
         // 7. Kıvılcımlar ve dokunuş halkaları
         if (sparks.length > 0) {
